@@ -157,6 +157,18 @@
         display: none;
     }
 
+    /* マイクロコピー用のスタイル */
+    .micro-copy {
+        text-align: center;
+        font-size: 0.95rem;
+        color: #666666;
+        margin-bottom: 20px;
+        padding: 10px 20px;
+        background-color: rgba(255, 255, 255, 0.6);
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
     .draw-btn {
         background-color: var(--accent-color);
         color: #FFFFFF;
@@ -271,17 +283,18 @@
         <!-- コントロールタブ -->
         <div class="tabs">
             <button class="tab-btn active" id="tab-grid" onclick="switchMode('grid')">すべてを見る</button>
-            <button class="tab-btn" id="tab-random" onclick="switchMode('random')">ランダムに出会う</button>
+            <button class="tab-btn" id="tab-random" onclick="switchMode('random')">少しだけ拾い読み</button>
         </div>
 
         <!-- ランダムモード用ボタン -->
         <div class="action-area" id="action-area">
-            <button class="draw-btn" onclick="shuffleAndDisplayRandom()">もう一度シャッフルする 🎲</button>
+            <button class="draw-btn" onclick="shuffleAndDisplayRandom()">ほかの物語に出会う ✉️</button>
         </div>
 
         <!-- メインコンテンツ -->
         <main>
             <div id="grid-view"></div>
+            <div id="random-message" class="micro-copy" style="display: none;"></div>
             <div id="random-view"></div>
         </main>
         
@@ -555,17 +568,20 @@
             const actionArea = document.getElementById('action-area');
             const tabGrid = document.getElementById('tab-grid');
             const tabRandom = document.getElementById('tab-random');
+            const randomMessage = document.getElementById('random-message');
 
             if (mode === 'grid') {
                 gridView.style.display = 'block';
                 randomView.style.display = 'none';
                 actionArea.style.display = 'none';
+                randomMessage.style.display = 'none';
                 tabGrid.classList.add('active');
                 tabRandom.classList.remove('active');
             } else {
                 gridView.style.display = 'none';
                 randomView.style.display = 'block';
                 actionArea.style.display = 'block';
+                randomMessage.style.display = 'block';
                 tabRandom.classList.add('active');
                 tabGrid.classList.remove('active');
                 
@@ -621,9 +637,10 @@
             return newArray;
         }
 
-        // --- 全エピソードをシャッフルして一覧表示 ---
+        // --- 全エピソードをシャッフルして一部をピックアップ表示 ---
         function shuffleAndDisplayRandom() {
             const randomView = document.getElementById('random-view');
+            const randomMessage = document.getElementById('random-message');
             
             // 一度中身をリセット
             randomView.innerHTML = '';
@@ -631,8 +648,14 @@
             // 全エピソードをシャッフル
             shuffledDeck = shuffleDeck(episodes);
             
-            // シャッフルされた順番でカードを生成・追加
-            shuffledDeck.forEach(episode => {
+            // 先頭の3件だけを抽出
+            const pickedEpisodes = shuffledDeck.slice(0, 3);
+            
+            // メッセージを設定
+            randomMessage.textContent = `100件以上のメッセージから、今のあなたへ ${pickedEpisodes.length}通の手紙をお届けします。`;
+            
+            // 抽出されたカードを生成・追加
+            pickedEpisodes.forEach(episode => {
                 const cardElement = createCardElement(episode);
                 
                 // フワッと表示させるアニメーション（任意）
